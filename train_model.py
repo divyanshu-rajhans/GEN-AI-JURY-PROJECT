@@ -81,9 +81,14 @@ lr_model = LogisticRegression(
     random_state=42,
 )
 
+# Smaller Random Forest so the pickled model stays small enough for
+# GitHub (100 MB file limit) and Render's free tier (512 MB RAM).
+# min_samples_leaf stops the trees growing tiny leaves, which is what
+# makes the pickle file huge.
 rf_model = RandomForestClassifier(
-    n_estimators=200,
-    max_depth=15,
+    n_estimators=100,
+    max_depth=12,
+    min_samples_leaf=10,
     class_weight="balanced",
     random_state=42,
     n_jobs=-1,
@@ -188,13 +193,16 @@ plt.tight_layout()
 plt.savefig(os.path.join(BASE_DIR, "feature_importance.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
-with open(os.path.join(BASE_DIR, "preprocessor.pkl"), "wb") as f:
+PREPROCESSOR_PATH = os.path.join(BASE_DIR, "preprocessor.pkl")
+MODEL_PATH = os.path.join(BASE_DIR, "voting_model.pkl")
+
+with open(PREPROCESSOR_PATH, "wb") as f:
     pickle.dump(preprocessor, f)
 
-with open(os.path.join(BASE_DIR, "voting_model.pkl"), "wb") as f:
+with open(MODEL_PATH, "wb") as f:
     pickle.dump(voting_model, f)
 
 print("\nFiles created successfully:")
-print("1. preprocessor.pkl")
-print("2. voting_model.pkl")
+print(f"1. preprocessor.pkl ({os.path.getsize(PREPROCESSOR_PATH) / 1024 / 1024:.2f} MB)")
+print(f"2. voting_model.pkl ({os.path.getsize(MODEL_PATH) / 1024 / 1024:.2f} MB)")
 print("3. feature_importance.png")

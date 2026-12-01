@@ -3,88 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diabetes Onset Prediction</title>
+    <meta name="theme-color" content="#176b87">
+    <title>Diabetes Risk Assessment</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <h1>Diabetes Onset Prediction</h1>
+    <main class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/" aria-label="Diabetes Risk Assessment home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z"/><path d="M8 12h2l1.2-2.5L13 14l1.2-2H16"/></svg>
+                </span>
+                <span>Health<span>Scan</span></span>
+            </a>
+            <span class="secure-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 3 8.8 7 10 4-1.2 7-5.2 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                Private assessment
+            </span>
+        </header>
 
-        <form method="POST">
-            <div class="grid">
-                <div class="field">
-                    <label for="gender">Gender</label>
-                    <select id="gender" name="gender" required>
-                        <option value="">Select...</option>
-                        {% for opt in categorical_options['gender'] %}
-                        <option value="{{ opt }}" {% if form_data.get('gender') == opt %}selected{% endif %}>{{ opt }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="age">Age (years)</label>
-                    <input type="number" step="0.1" id="age" name="age" min="0.1" max="120" value="{{ form_data.get('age', '') }}" required>
-                </div>
-
-                <div class="field">
-                    <label for="hypertension">Hypertension</label>
-                    <select id="hypertension" name="hypertension" required>
-                        <option value="">Select...</option>
-                        <option value="0" {% if form_data.get('hypertension') == '0' %}selected{% endif %}>No (0)</option>
-                        <option value="1" {% if form_data.get('hypertension') == '1' %}selected{% endif %}>Yes (1)</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="heart_disease">Heart Disease</label>
-                    <select id="heart_disease" name="heart_disease" required>
-                        <option value="">Select...</option>
-                        <option value="0" {% if form_data.get('heart_disease') == '0' %}selected{% endif %}>No (0)</option>
-                        <option value="1" {% if form_data.get('heart_disease') == '1' %}selected{% endif %}>Yes (1)</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="smoking_history">Smoking History</label>
-                    <select id="smoking_history" name="smoking_history" required>
-                        <option value="">Select...</option>
-                        {% for opt in categorical_options['smoking_history'] %}
-                        <option value="{{ opt }}" {% if form_data.get('smoking_history') == opt %}selected{% endif %}>{{ opt }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="bmi">BMI (10 - 100)</label>
-                    <input type="number" step="0.01" id="bmi" name="bmi" min="10" max="100" value="{{ form_data.get('bmi', '') }}" required>
-                </div>
-
-                <div class="field">
-                    <label for="HbA1c_level">HbA1c Level (3.0 - 15.0)</label>
-                    <input type="number" step="0.1" id="HbA1c_level" name="HbA1c_level" min="3.0" max="15.0" value="{{ form_data.get('HbA1c_level', '') }}" required>
-                </div>
-
-                <div class="field">
-                    <label for="blood_glucose_level">Blood Glucose Level (mg/dL)</label>
-                    <input type="number" step="1" id="blood_glucose_level" name="blood_glucose_level" min="50" max="400" value="{{ form_data.get('blood_glucose_level', '') }}" required>
-                </div>
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Health assessment</p>
+                <h1>Diabetes risk <span>check</span></h1>
+                <p class="hero-copy">Enter a few health indicators for an instant educational risk estimate.</p>
             </div>
+            <div class="steps" aria-label="Assessment steps">
+                <span class="step active"><b>1</b> Health details</span>
+                <span class="step-line"></span>
+                <span class="step"><b>2</b> Your result</span>
+            </div>
+        </section>
 
-            <button type="submit">Predict Diabetes Risk</button>
-        </form>
+        <div class="assessment-grid">
+            <form class="assessment-card" method="POST" id="assessment-form">
+                <div class="card-heading">
+                    <div>
+                        <p class="section-kicker">Step 1 of 2</p>
+                        <h2>Health details</h2>
+                    </div>
+                    <button class="reset-button" type="button" id="reset-form">Reset</button>
+                </div>
 
-        {% if error %}
-        <div class="alert error">{{ error }}</div>
-        {% endif %}
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="gender">Gender</label>
+                        <div class="select-wrap">
+                            <select id="gender" name="gender" required>
+                                <option value="">Select gender</option>
+                                {% for opt in categorical_options['gender'] %}
+                                <option value="{{ opt }}" {% if form_data.get('gender') == opt %}selected{% endif %}>{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
 
-        {% if prediction %}
-        <div class="alert {{ prediction.status }}">
-            <div class="result-title">{{ prediction.label }}</div>
-            <div class="prob">Estimated Risk Probability: {{ prediction.probability }}</div>
-            <div>{{ prediction.message }}</div>
+                    <div class="field">
+                        <label for="age">Age <span>years</span></label>
+                        <input type="number" inputmode="decimal" step="0.1" id="age" name="age" min="0.1" max="120" placeholder="e.g. 42" value="{{ form_data.get('age', '') }}" required>
+                    </div>
+
+                    <fieldset class="field choice-field">
+                        <legend>Hypertension</legend>
+                        <div class="segmented">
+                            <input type="radio" id="hypertension-no" name="hypertension" value="0" {% if form_data.get('hypertension') == '0' %}checked{% endif %} required>
+                            <label for="hypertension-no">No</label>
+                            <input type="radio" id="hypertension-yes" name="hypertension" value="1" {% if form_data.get('hypertension') == '1' %}checked{% endif %}>
+                            <label for="hypertension-yes">Yes</label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="field choice-field">
+                        <legend>Heart disease</legend>
+                        <div class="segmented">
+                            <input type="radio" id="heart-no" name="heart_disease" value="0" {% if form_data.get('heart_disease') == '0' %}checked{% endif %} required>
+                            <label for="heart-no">No</label>
+                            <input type="radio" id="heart-yes" name="heart_disease" value="1" {% if form_data.get('heart_disease') == '1' %}checked{% endif %}>
+                            <label for="heart-yes">Yes</label>
+                        </div>
+                    </fieldset>
+
+                    <div class="field">
+                        <label for="smoking_history">Smoking history</label>
+                        <div class="select-wrap">
+                            <select id="smoking_history" name="smoking_history" required>
+                                <option value="">Select history</option>
+                                {% for opt in categorical_options['smoking_history'] %}
+                                <option value="{{ opt }}" {% if form_data.get('smoking_history') == opt %}selected{% endif %}>{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="bmi">BMI <span>10–100</span></label>
+                        <input type="number" inputmode="decimal" step="0.01" id="bmi" name="bmi" min="10" max="100" placeholder="e.g. 24.5" value="{{ form_data.get('bmi', '') }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="HbA1c_level">HbA1c <span>%</span></label>
+                        <input type="number" inputmode="decimal" step="0.1" id="HbA1c_level" name="HbA1c_level" min="3.0" max="15.0" placeholder="e.g. 5.7" value="{{ form_data.get('HbA1c_level', '') }}" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="blood_glucose_level">Blood glucose <span>mg/dL</span></label>
+                        <input type="number" inputmode="numeric" step="1" id="blood_glucose_level" name="blood_glucose_level" min="50" max="400" placeholder="e.g. 110" value="{{ form_data.get('blood_glucose_level', '') }}" required>
+                    </div>
+                </div>
+
+                <button class="primary-button" type="submit">
+                    <span>Calculate my risk</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </form>
+
+            <aside class="result-panel" id="result-panel" aria-live="polite">
+                {% if prediction %}
+                <div class="result-card {{ prediction.status }}" id="prediction-result">
+                    <p class="section-kicker">Assessment result</p>
+                    <div class="risk-ring" style="--risk-value: {{ prediction.probability }}">
+                        <div>
+                            <strong>{{ prediction.probability }}</strong>
+                            <span>risk score</span>
+                        </div>
+                    </div>
+                    <h2>{{ prediction.label }}</h2>
+                    <p>{{ prediction.message }}</p>
+                    <div class="result-action">Consult a qualified healthcare professional for diagnosis or next steps.</div>
+                </div>
+                {% elif error %}
+                <div class="result-card error" id="prediction-result">
+                    <p class="section-kicker">Please check your details</p>
+                    <div class="error-icon" aria-hidden="true">!</div>
+                    <h2>Unable to assess</h2>
+                    <p>{{ error }}</p>
+                </div>
+                {% else %}
+                <div class="result-placeholder">
+                    <div class="placeholder-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10Z"/><path d="M8 12h2l1.2-2.5L13 14l1.2-2H16"/></svg>
+                    </div>
+                    <h2>Your result will appear here</h2>
+                    <p>Complete the health details to generate your diabetes risk estimate.</p>
+                </div>
+                {% endif %}
+
+                <div class="disclaimer">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                    <p><strong>Educational use only</strong><br>This result is not a medical diagnosis.</p>
+                </div>
+            </aside>
         </div>
-        {% endif %}
-    </div>
+    </main>
+
+    <script>
+        const form = document.getElementById('assessment-form');
+        const resetButton = document.getElementById('reset-form');
+
+        resetButton.addEventListener('click', () => {
+            form.reset();
+            form.querySelector('input, select')?.focus();
+        });
+
+        form.addEventListener('submit', (event) => {
+            const submitButton = form.querySelector('.primary-button');
+            if (!form.checkValidity()) return;
+            submitButton.classList.add('loading');
+            submitButton.querySelector('span').textContent = 'Calculating...';
+        });
+
+        const result = document.getElementById('prediction-result');
+        if (result) {
+            setTimeout(() => result.classList.add('visible'), 50);
+            document.querySelector('.steps')?.classList.add('complete');
+        }
+    </script>
 </body>
 </html>

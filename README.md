@@ -1,93 +1,86 @@
-# Diabetes Prediction System
+# Diabetes Onset Prediction
 
-A Flask web application that uses a trained Random Forest model to predict the diabetes outcome class from eight patient measurements.
+A Flask web application that uses a soft-voting ensemble of logistic regression, random forest, and XGBoost classifiers to estimate diabetes risk from demographic and health measurements.
 
-> This project is for educational and demonstration purposes only. It is not a medical diagnostic tool.
-
-## Features
-
-- Responsive web interface for entering health measurements
-- Server-side input validation and form value retention
-- Zero-value handling for measurements that may represent missing data
-- Fitted imputer and feature scaler preprocessing
-- Positive and negative prediction result cards
-- Clear medical disclaimer
-
-## Input Fields
-
-| Field | Description |
-|---|---|
-| Pregnancies | Number of pregnancies |
-| Glucose | Glucose level |
-| BloodPressure | Blood pressure |
-| SkinThickness | Skin thickness |
-| Insulin | Insulin level |
-| BMI | Body mass index |
-| DiabetesPedigree | Diabetes pedigree function |
-| Age | Age in years |
-
-The application also accepts the Pima Indian Diabetes dataset file, `diabetes.csv`, as the project dataset.
-
-## Project Structure
-
-```text
-.
-|-- app.py
-|-- diabetes.csv
-|-- static/
-|   `-- style.css
-|-- templates/
-|   `-- index.html
-`-- README.md
-```
+> **Medical disclaimer:** This project is for educational purposes only. Its predictions are not a diagnosis and must not replace professional medical advice, testing, or care.
 
 ## Requirements
 
-- Python 3.9 or newer
-- Flask
-- NumPy
-- scikit-learn
-- A compatible trained model and preprocessing artifacts:
-  - `diabetes_model.pkl`
-  - `imputer.pkl`
-  - `scaler.pkl`
+- Python 3.10 or newer
+- pip
+- The dataset file `diabetes_prediction_dataset.csv` in the project root (included)
 
-The `.pkl` files must be placed in the project root next to `app.py`.
+## Installation
 
-## Setup
-
-From the project root, create and activate a virtual environment:
+Open a terminal in the project directory and create a virtual environment:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
 ```
 
-Install the Python packages:
+Activate it in PowerShell:
 
 ```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux, activate it with:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the project dependencies:
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-Place `diabetes_model.pkl`, `imputer.pkl`, and `scaler.pkl` in the project root.
+## Run the application
 
-## Run the Application
+The app loads `preprocessor.pkl` and `voting_model.pkl` from the project directory. To create or refresh these artifacts, run the training script:
 
-```powershell
+```bash
+python train_model.py
+```
+
+Training also evaluates several models and writes `feature_importance.png`. When training completes, start the Flask app:
+
+```bash
 python app.py
 ```
 
-Open `http://127.0.0.1:5000/` in a browser.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser. Stop the development server with `Ctrl+C`.
 
-## How Prediction Works
+If the model artifacts are already present, you can skip training and run `python app.py` directly.
 
-1. The form sends the eight measurements to the `/` route.
-2. Values are checked against the application's validation limits.
-3. Zero is rejected for Glucose, BloodPressure, SkinThickness, Insulin, BMI, Diabetes Pedigree, and Age.
-4. The fitted imputer fills missing values.
-5. The fitted scaler transforms the values.
-6. The Random Forest model returns the predicted class.
+## Input fields
 
-## Medical Disclaimer
+The web form accepts:
 
-The result is a model-based educational prediction. It does not confirm or rule out diabetes and is not a substitute for professional medical advice, diagnosis, or testing. Consult a qualified healthcare professional for medical concerns.
+- Gender and smoking history
+- Age
+- Hypertension and heart disease indicators
+- BMI
+- HbA1c level
+- Blood glucose level
+
+Inputs are validated by the application before being sent to the model. The displayed probability is the ensemble model's estimated probability for its positive class, not a clinically calibrated individual risk.
+
+## Project files
+
+| File | Purpose |
+|---|---|
+| `app.py` | Flask routes, input validation, and prediction |
+| `train_model.py` | Preprocessing, model training/evaluation, and artifact generation |
+| `diabetes_prediction_dataset.csv` | Dataset used by the training script |
+| `preprocessor.pkl` | Fitted preprocessing pipeline used by the app |
+| `voting_model.pkl` | Fitted soft-voting classifier used by the app |
+| `feature_importance.png` | Feature-importance plot generated during training |
+| `templates/index.html` | Prediction form and results page |
+| `static/style.css` | Page styles |
+| `requirements.txt` | Python package dependencies |
+
+## Disclaimer
+
+The model is an educational demonstration and may be inaccurate or inappropriate for an individual. A prediction cannot confirm or rule out diabetes. Consult a qualified healthcare professional for interpretation, diagnosis, or treatment.
